@@ -7,10 +7,12 @@ const app = express();
 
 const conta = require('./src/conta');
 const loja = require('./src/loja');
+const kiwify = require('./src/kiwify');
 app.post('/api/webhooks/shopify', express.raw({type:'application/json',limit:'1mb'}), loja.webhook);
+app.post('/api/webhooks/kiwify', express.raw({type:'application/json',limit:'1mb'}), kiwify.webhook);
 app.use(express.json({limit:'32kb'}));
 app.use('/api/conta', conta.router);
-app.post('/api/checkout', conta.autenticar, loja.checkout);
+app.post('/api/checkout', conta.autenticar, (req,res) => process.env.KIWIFY_CHECKOUT_URL ? kiwify.checkout(req,res) : loja.checkout(req,res));
 app.get('/api/premium', conta.autenticar, loja.premium);
 app.get('/vendor/supabase.js', (req,res)=>res.sendFile(path.join(__dirname,'node_modules/@supabase/supabase-js/dist/umd/supabase.js')));
 app.use(express.static(path.join(__dirname, 'public')));

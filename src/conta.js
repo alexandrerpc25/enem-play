@@ -44,7 +44,7 @@ router.get('/perfil',autenticar,async(req,res)=>{
     nome:req.usuario.user_metadata?.nome||req.usuario.email,
     admin:req.admin,
     premium:!!data.length,
-    loja:!!process.env.SHOPIFY_VARIANT_ID,
+    loja:!!(process.env.SHOPIFY_VARIANT_ID || process.env.KIWIFY_CHECKOUT_URL),
     videosAssistidos:count||0,
     pontos:(count||0)*10
   });
