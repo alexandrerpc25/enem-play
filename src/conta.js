@@ -28,8 +28,24 @@ router.get('/admin',autenticar,async(req,res)=>{
  res.json(Object.fromEntries(['videos','materias','conclusoes','compras'].map((k,i)=>[k,results[i].count])));
 });
 router.get('/perfil',autenticar,async(req,res)=>{
-  const {data,error}=await db.from('acessos_premium').select('validade').eq('usuario_id',req.usuario.id).eq('revogado',false).gt('validade',new Date().toISOString()).limit(1);
+  const usuarioId=req.usuario.id;
+  const {data,error}=await db.from('acessos_premium').select('validade')
+    .eq('usuario_id',usuarioId).eq('revogado',false)
+    .gt('validade',new Date().toISOString()).limit(1);
   if(error)return res.status(503).json({erro:'Erro ao consultar plano'});
-  res.json({nome:req.usuario.user_metadata?.nome||req.usuario.email,admin:req.admin,premium:!!data.length,loja:!!process.env.SHOPIFY_VARIANT_ID});
+
+  const {count,error:erroProgresso}=await db.from('progresso')
+    .select('video_id',{count:'exact',head:true})
+    .eq('usuario_id',usuarioId);
+  if(erroProgresso)return res.status(503).json({erro:'Erro ao consultar pontos'});
+
+  res.json({
+    nome:req.usuario.user_metadata?.nome||req.usuario.email,
+    admin:req.admin,
+    premium:!!data.length,
+    loja:!!process.env.SHOPIFY_VARIANT_ID,
+    videosAssistidos:count||0,
+    pontos:(count||0)*10
+  });
 });
 module.exports={router,autenticar,protegerEdicao};
