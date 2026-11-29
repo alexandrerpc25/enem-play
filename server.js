@@ -9,7 +9,26 @@ const conta = require('./src/conta');
 const loja = require('./src/loja');
 const kiwify = require('./src/kiwify');
 app.post('/api/webhooks/shopify', express.raw({type:'application/json',limit:'1mb'}), loja.webhook);
-app.post('/api/webhooks/kiwify', express.raw({type:'application/json',limit:'1mb'}), kiwify.webhook);
+app.post('/api/webhooks/kiwify',
+  (req, res, next) => {
+    console.log('[Kiwify webhook] recebido', JSON.stringify({
+      horario: new Date().toISOString(),
+      contentType: req.get('content-type') || '',
+      assinaturaPresente: typeof req.query.signature === 'string'
+    }));
+
+    res.on('finish', () => {
+      console.log('[Kiwify webhook] resposta', JSON.stringify({
+        horario: new Date().toISOString(),
+        status: res.statusCode
+      }));
+    });
+
+    next();
+  },
+  express.raw({type:'application/json',limit:'1mb'}),
+  kiwify.webhook
+);
 app.use(express.json({limit:'32kb'}));
 app.use('/api/conta', conta.router);
 app.post('/api/checkout', conta.autenticar, (req,res) => process.env.KIWIFY_CHECKOUT_URL ? kiwify.checkout(req,res) : loja.checkout(req,res));
