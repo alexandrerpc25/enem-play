@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ENEM Play - videoaulas por matéria</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <h1>ENEM <span>Play</span></h1>
+      <p>Videoaulas do YouTube separadas por matéria, pra você estudar sem se perder.</p>
+      <div class="barra">
+        <input type="search" id="busca" placeholder="Buscar por título ou assunto (ex: função, mitose...)">
+        <button id="btn-novo-video" class="btn btn-primario">+ Novo vídeo</button>
+        <button id="btn-materias" class="btn">Matérias</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav id="filtros" class="filtros"></nav>
+    <p id="resumo" class="resumo"></p>
+    <section id="lista-videos" class="grade"></section>
+  </main>
+
+  <!-- player -->
+  <dialog id="modal-player">
+    <div class="player-topo">
+      <h2 id="player-titulo"></h2>
+      <button class="fechar" data-fechar>&times;</button>
+    </div>
+    <div class="player-video">
+      <iframe id="player" allowfullscreen
+        allow="accelerometer; autoplay; encrypted-media; picture-in-picture"></iframe>
+    </div>
+  </dialog>
+
+  <!-- formulário de vídeo -->
+  <dialog id="modal-video">
+    <form id="form-video" method="dialog">
+      <h2 id="form-video-titulo">Novo vídeo</h2>
+
+      <label>Link do YouTube
+        <input type="url" id="campo-url" placeholder="https://www.youtube.com/watch?v=..." required>
+      </label>
+      <label>Título
+        <input type="text" id="campo-titulo" maxlength="120" required>
+      </label>
+      <label>Matéria
+        <select id="campo-materia" required></select>
+      </label>
+      <label>Assunto <small>(opcional)</small>
+        <input type="text" id="campo-assunto" placeholder="Ex: Funções do 2º grau">
+      </label>
+      <label>Canal <small>(opcional)</small>
+        <input type="text" id="campo-canal" placeholder="Ex: Professor Ferretto">
+      </label>
+
+      <p id="form-video-erro" class="erro" hidden></p>
+
+      <div class="acoes">
+        <button type="button" class="btn" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-primario">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- gerenciar matérias -->
+  <dialog id="modal-materias">
+    <div class="player-topo">
+      <h2>Matérias</h2>
+      <button class="fechar" data-fechar>&times;</button>
+    </div>
+    <ul id="lista-materias" class="lista-materias"></ul>
+
+    <form id="form-materia" class="form-materia">
+      <input type="text" id="materia-nome" placeholder="Nova matéria" maxlength="40" required>
+      <input type="color" id="materia-cor" value="#3b82f6">
+      <button type="submit" class="btn btn-primario">Adicionar</button>
+    </form>
+    <p id="form-materia-erro" class="erro" hidden></p>
+  </dialog>
+
+  <div id="aviso" class="aviso" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

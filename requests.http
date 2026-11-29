@@ -1,0 +1,67 @@
+### Para usar no VS Code com a extensão REST Client (ou Thunder Client)
+@base = http://localhost:3000/api
+
+### Listar matérias
+GET {{base}}/materias
+
+### Criar matéria
+POST {{base}}/materias
+Content-Type: application/json
+
+{ "nome": "Sociologia", "cor": "#0ea5e9" }
+
+### Erro 400 - matéria sem nome
+POST {{base}}/materias
+Content-Type: application/json
+
+{ "nome": "" }
+
+### Erro 409 - matéria repetida
+POST {{base}}/materias
+Content-Type: application/json
+
+{ "nome": "Matemática" }
+
+### Cadastrar vídeo
+POST {{base}}/videos
+Content-Type: application/json
+
+{
+  "titulo": "Função do 1º grau - aula completa",
+  "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "assunto": "Funções",
+  "canal": "Canal de exemplo",
+  "materia_id": 1
+}
+
+### Erro 400 - link inválido
+POST {{base}}/videos
+Content-Type: application/json
+
+{ "titulo": "Teste", "url": "https://google.com", "materia_id": 1 }
+
+### Erro 409 - mesmo vídeo duas vezes (rode o cadastro acima 2x)
+
+### Listar vídeos de uma matéria com busca
+GET {{base}}/videos?materia=1&busca=funcao
+
+### Buscar um vídeo
+GET {{base}}/videos/1
+
+### Erro 404 - vídeo que não existe
+GET {{base}}/videos/99999
+
+### Editar vídeo
+PUT {{base}}/videos/1
+Content-Type: application/json
+
+{ "titulo": "Função do 1º grau (revisado)", "assunto": "Funções", "canal": "Canal de exemplo", "materia_id": 1 }
+
+### Marcar como assistido
+PATCH {{base}}/videos/1/assistido
+
+### Excluir vídeo
+DELETE {{base}}/videos/1
+
+### Erro 409 - excluir matéria que ainda tem vídeos
+DELETE {{base}}/materias/1
