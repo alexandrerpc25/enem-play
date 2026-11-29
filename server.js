@@ -5,11 +5,18 @@ const path = require('path');
 
 const app = express();
 
-app.use(express.json());
+const conta = require('./src/conta');
+const loja = require('./src/loja');
+app.post('/api/webhooks/shopify', express.raw({type:'application/json',limit:'1mb'}), loja.webhook);
+app.use(express.json({limit:'32kb'}));
+app.use('/api/conta', conta.router);
+app.post('/api/checkout', conta.autenticar, loja.checkout);
+app.get('/api/premium', conta.autenticar, loja.premium);
+app.get('/vendor/supabase.js', (req,res)=>res.sendFile(path.join(__dirname,'node_modules/@supabase/supabase-js/dist/umd/supabase.js')));
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.use('/api/materias', require('./src/rotas/materias'));
-app.use('/api/videos', require('./src/rotas/videos'));
+app.use('/api/materias', conta.autenticar, conta.protegerEdicao, require('./src/rotas/materias'));
+app.use('/api/videos', conta.autenticar, conta.protegerEdicao, require('./src/rotas/videos'));
 
 // qualquer outra coisa que comece com /api
 app.use('/api', (req, res) => {

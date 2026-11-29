@@ -11,16 +11,19 @@
     <div class="topo-conteudo">
       <h1>ENEM <span>Play</span></h1>
       <p>Videoaulas do YouTube separadas por matéria, pra você estudar sem se perder.</p>
+      <div id="conta-status"></div><div class="barra" id="conta-acoes" hidden><button id="sair" class="btn">Sair</button><button id="premium" class="btn">Premium</button></div>
       <div class="barra">
-        <input type="search" id="busca" placeholder="Buscar por título ou assunto (ex: função, mitose...)">
-        <button id="btn-novo-video" class="btn btn-primario">+ Novo vídeo</button>
-        <button id="btn-materias" class="btn">Matérias</button>
+        <input type="search" id="busca" hidden placeholder="Buscar por título ou assunto (ex: função, mitose...)">
+        <button id="btn-novo-video" hidden class="btn btn-primario">+ Novo vídeo</button>
+        <button id="btn-materias" hidden class="btn">Matérias</button>
       </div>
     </div>
   </header>
 
-  <main>
-    <nav id="filtros" class="filtros"></nav>
+  <section id="login-area" style="max-width:460px;margin:30px auto;padding:24px" hidden>
+  <h2>Entre para estudar</h2><form id="login-form"><label>Nome (para cadastro)<input id="nome" maxlength="80"></label><label>E-mail<input id="email" type="email" required></label><label>Senha<input id="senha" type="password" minlength="8" required></label><div class="barra"><button class="btn btn-primario" type="submit">Entrar</button><button class="btn" type="button" id="cadastro">Cadastrar</button><button class="btn" type="button" id="recuperar">Recuperar senha</button><button class="btn" type="button" id="google">Google</button></div></form><p id="login-msg" role="status"></p></section>
+  <main id="estudos" hidden>
+    <section id="admin-painel" hidden class="resumo"></section><nav id="filtros" class="filtros"></nav>
     <p id="resumo" class="resumo"></p>
     <section id="lista-videos" class="grade"></section>
   </main>
@@ -85,6 +88,6 @@
 
   <div id="aviso" class="aviso" hidden></div>
 
-  <script src="app.js"></script>
+  <script src="/vendor/supabase.js"></script><script src="conta.js"></script><script src="app.js"></script>
 </body>
 </html>

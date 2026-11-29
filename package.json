@@ -1,6 +1,6 @@
 {
   "name": "enem-play",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Plataforma de estudos para o ENEM com videoaulas do YouTube separadas por matéria",
   "main": "server.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "dev": "node --watch server.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

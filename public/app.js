@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 // ---------- conversa com a API ----------
 async function api(rota, opcoes = {}) {
   const resposta = await fetch('/api' + rota, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer '+(await auth.auth.getSession()).data.session?.access_token },
     ...opcoes
   });
 
@@ -94,8 +94,7 @@ function desenharVideos() {
       </div>
       <div class="card-acoes">
         <button data-acao="assistido">${v.assistido ? '✓ Assistido' : 'Marcar visto'}</button>
-        <button data-acao="editar">Editar</button>
-        <button data-acao="excluir" class="excluir">Excluir</button>
+        ${perfil.admin ? '<button data-acao="editar">Editar</button><button data-acao="excluir" class="excluir">Excluir</button>' : ''}
       </div>
     </article>
   `).join('');
@@ -274,8 +273,7 @@ $('modal-player').addEventListener('close', () => {
 // ---------- começo ----------
 (async () => {
   try {
-    await carregarMaterias();
-    await carregarVideos();
+    await iniciarConta();
   } catch (erro) {
     avisar('Não consegui falar com o servidor: ' + erro.message, true);
   }

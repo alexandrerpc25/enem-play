@@ -8,4 +8,4 @@ if (!url || !chave) {
   process.exit(1);
 }
 
-module.exports = createClient(url, chave);
+module.exports = createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } });

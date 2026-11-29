@@ -27,13 +27,15 @@ router.get('/', async (req, res) => {
     consulta = consulta.or(`titulo.ilike.%${termo}%,assunto.ilike.%${termo}%`);
   }
 
-  if (assistido === 'true' || assistido === 'false') {
-    consulta = consulta.eq('assistido', assistido === 'true');
-  }
+
 
   const { data, error } = await consulta;
   if (error) return falhou(res, error);
-  res.json(data);
+  const { data: progresso, error: ep } = await supabase.from('progresso').select('video_id').eq('usuario_id', req.usuario.id);
+  if (ep) return falhou(res, ep);
+  const vistos = new Set(progresso.map(p => String(p.video_id)));
+  const lista = data.map(v => ({...v, assistido: vistos.has(String(v.id))}));
+  res.json(lista.filter(v => assistido !== 'true' && assistido !== 'false' || v.assistido === (assistido === 'true')));
 });
 
 router.get('/:id', async (req, res) => {
@@ -43,7 +45,9 @@ router.get('/:id', async (req, res) => {
   const { data, error } = await supabase.from('videos').select(CAMPOS).eq('id', id).maybeSingle();
   if (error) return falhou(res, error);
   if (!data) return res.status(404).json({ erro: 'Vídeo não encontrado' });
-  res.json(data);
+  const {data: visto, error: ep} = await supabase.from('progresso').select('video_id').eq('usuario_id',req.usuario.id).eq('video_id',id).maybeSingle();
+  if(ep) return falhou(res,ep);
+  res.json({...data,assistido:!!visto});
 });
 
 router.post('/', async (req, res) => {
@@ -118,22 +122,15 @@ router.patch('/:id/assistido', async (req, res) => {
   const id = lerId(req, res);
   if (!id) return;
 
-  const { data: atual, error: erroBusca } = await supabase
-    .from('videos').select('assistido').eq('id', id).maybeSingle();
-  if (erroBusca) return falhou(res, erroBusca);
-  if (!atual) return res.status(404).json({ erro: 'Vídeo não encontrado' });
-
-  const novoValor = typeof req.body?.assistido === 'boolean' ? req.body.assistido : !atual.assistido;
-
-  const { data, error } = await supabase
-    .from('videos')
-    .update({ assistido: novoValor })
-    .eq('id', id)
-    .select(CAMPOS)
-    .single();
-
-  if (error) return falhou(res, error);
-  res.json(data);
+  const {data: video,error: ev}=await supabase.from('videos').select('id').eq('id',id).maybeSingle();
+  if(ev) return falhou(res,ev);
+  if(!video) return res.status(404).json({erro:'Vídeo não encontrado'});
+  const {data: atual,error: ea}=await supabase.from('progresso').select('video_id').eq('usuario_id',req.usuario.id).eq('video_id',id).maybeSingle();
+  if(ea) return falhou(res,ea);
+  const valor=typeof req.body?.assistido==='boolean'?req.body.assistido:!atual;
+  const q=valor?supabase.from('progresso').upsert({usuario_id:req.usuario.id,video_id:id}):supabase.from('progresso').delete().eq('usuario_id',req.usuario.id).eq('video_id',id);
+  const {error}=await q; if(error) return falhou(res,error);
+  res.json({id,assistido:valor});
 });
 
 router.delete('/:id', async (req, res) => {

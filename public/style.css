@@ -172,3 +172,4 @@ dialog label input, dialog label select { margin-top: 4px; font-weight: 400; }
 .aviso.ruim { background: var(--vermelho); }
 
 .vazio { grid-column: 1 / -1; text-align: center; color: var(--suave); padding: 40px 0; }
+[hidden]{display:none!important} #login-area label{display:block;margin:12px 0} #login-area input{width:100%;padding:12px;border:1px solid #aab4c4;border-radius:8px;display:block} #conta-status{margin:12px 0} #login-area .barra{flex-wrap:wrap}
