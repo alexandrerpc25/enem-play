@@ -15,6 +15,7 @@
       <div class="barra">
         <input type="search" id="busca" hidden placeholder="Buscar por título ou assunto (ex: função, mitose...)">
         <button id="btn-novo-video" hidden class="btn btn-primario">+ Novo vídeo</button>
+        <button id="btn-meu-video" hidden class="btn">+ Meu vídeo</button>
         <button id="btn-materias" hidden class="btn">Matérias</button>
       </div>
     </div>
@@ -24,6 +25,18 @@
   <h2>Entre para estudar</h2><form id="login-form"><label>Nome (para cadastro)<input id="nome" maxlength="80"></label><label>E-mail<input id="email" type="email" required></label><label>Senha<input id="senha" type="password" minlength="8" required></label><div class="barra"><button class="btn btn-primario" type="submit">Entrar</button><button class="btn" type="button" id="cadastro">Cadastrar</button><button class="btn" type="button" id="recuperar">Recuperar senha</button><button class="btn" type="button" id="google">Google</button></div></form><p id="login-msg" role="status"></p></section>
   <main id="estudos" hidden>
     <section id="admin-painel" hidden class="resumo"></section><nav id="filtros" class="filtros"></nav>
+    <button id="btn-videos-ocultos" class="btn" type="button">Meus vídeos ocultados</button>
+    <section id="area-videos-ocultos" hidden>
+      <h2>Vídeos ocultados da minha lista</h2>
+      <div id="lista-videos-ocultos"></div>
+    </section>
+    <button id="btn-materias-pessoais" class="btn" type="button" hidden>Minhas matérias ocultadas</button>
+    <section id="area-materias-pessoais" hidden>
+      <h2>Matérias da minha lista</h2>
+      <ul id="lista-materias-pessoais" class="lista-materias"></ul>
+      <h3>Matérias ocultadas</h3>
+      <ul id="lista-materias-ocultas" class="lista-materias"></ul>
+    </section>
     <p id="resumo" class="resumo"></p>
     <section id="lista-videos" class="grade"></section>
   </main>

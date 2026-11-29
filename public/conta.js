@@ -17,10 +17,11 @@ async function iniciarConta(){
  let recovery=false;
  async function mostrar(session){
   el('login-area').hidden=!!session&&!recovery;el('estudos').hidden=!session||recovery;el('conta-acoes').hidden=!session||recovery;
-  for(const id of ['busca','btn-novo-video','btn-materias'])el(id).hidden=true;
+  for(const id of ['busca','btn-novo-video','btn-materias','btn-meu-video'])el(id).hidden=true;
   if(!session||recovery){el('conta-status').textContent='';return;}
   perfil=await api('/conta/perfil');el('conta-status').textContent=`Ol?, ${perfil.nome} | ${perfil.premium?'Premium':'Free'}${perfil.admin?' | Administra??o':''} | ? ${perfil.pontos||0} pontos`;
-  el('busca').hidden=false;el('btn-novo-video').hidden=!perfil.admin;el('btn-materias').hidden=!perfil.admin;el('premium').hidden=!perfil.premium&&!perfil.loja;el('premium').textContent=perfil.premium?'Meu relatório Premium':'Comprar acesso Premium';
+  el('busca').hidden=false;el('btn-novo-video').hidden=!perfil.admin;el('btn-materias').hidden=!perfil.admin;el('btn-meu-video').hidden=false;
+  el('btn-materias-pessoais').hidden=!!perfil.admin;el('premium').hidden=!perfil.premium&&!perfil.loja;el('premium').textContent=perfil.premium?'Meu relatório Premium':'Comprar acesso Premium';
   el('admin-painel').hidden=!perfil.admin;
   if(perfil.admin){const a=await api('/conta/admin');el('admin-painel').textContent=`Administração • ${a.videos} vídeos • ${a.materias} matérias • ${a.conclusoes} conclusões • ${a.compras} compras registradas`;}
   await carregarMaterias();await carregarVideos();

@@ -17,6 +17,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/api/materias', conta.autenticar, conta.protegerEdicao, require('./src/rotas/materias'));
 app.use('/api/videos', conta.autenticar, conta.protegerEdicao, require('./src/rotas/videos'));
+app.use('/api/meus-videos', conta.autenticar, require('./src/rotas/meus-videos'));
 
 // qualquer outra coisa que comece com /api
 app.use('/api', (req, res) => {

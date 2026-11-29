@@ -31,11 +31,40 @@ router.get('/', async (req, res) => {
 
   const { data, error } = await consulta;
   if (error) return falhou(res, error);
+  const { data: ocultos, error: erroOcultos } = await supabase.from('videos_ocultos').select('video_id').eq('usuario_id', req.usuario.id);
+  if (erroOcultos) return falhou(res, erroOcultos);
+  const idsOcultos = new Set(ocultos.map(item => String(item.video_id)));
+
+  const { data: materiasOcultas, error: erroMateriasOcultas } = await supabase
+    .from('materias_ocultas')
+    .select('materia_id')
+    .eq('usuario_id', req.usuario.id);
+
+  if (erroMateriasOcultas) return falhou(res, erroMateriasOcultas);
+
+  const idsMateriasOcultas = new Set(
+    materiasOcultas.map(item => String(item.materia_id))
+  );
+
+  const visiveis = data.filter(video =>
+    !idsOcultos.has(String(video.id)) &&
+    !idsMateriasOcultas.has(String(video.materia_id))
+  );
   const { data: progresso, error: ep } = await supabase.from('progresso').select('video_id').eq('usuario_id', req.usuario.id);
   if (ep) return falhou(res, ep);
   const vistos = new Set(progresso.map(p => String(p.video_id)));
-  const lista = data.map(v => ({...v, assistido: vistos.has(String(v.id))}));
+  const lista = visiveis.map(v => ({...v, assistido: vistos.has(String(v.id))}));
   res.json(lista.filter(v => assistido !== 'true' && assistido !== 'false' || v.assistido === (assistido === 'true')));
+});
+
+router.get('/ocultos', async (req, res) => {
+  const { data: ocultos, error } = await supabase.from('videos_ocultos').select('video_id').eq('usuario_id', req.usuario.id);
+  if (error) return falhou(res, error);
+  const ids = ocultos.map(item => item.video_id);
+  if (!ids.length) return res.json([]);
+  const { data, error: erroVideos } = await supabase.from('videos').select(CAMPOS).in('id', ids).order('criado_em', { ascending: false });
+  if (erroVideos) return falhou(res, erroVideos);
+  res.json(data);
 });
 
 router.get('/:id', async (req, res) => {
@@ -48,6 +77,25 @@ router.get('/:id', async (req, res) => {
   const {data: visto, error: ep} = await supabase.from('progresso').select('video_id').eq('usuario_id',req.usuario.id).eq('video_id',id).maybeSingle();
   if(ep) return falhou(res,ep);
   res.json({...data,assistido:!!visto});
+});
+
+router.post('/ocultos/:id', async (req, res) => {
+  const id = lerId(req, res);
+  if (!id) return;
+  const { data: video, error: erroVideo } = await supabase.from('videos').select('id').eq('id', id).maybeSingle();
+  if (erroVideo) return falhou(res, erroVideo);
+  if (!video) return res.status(404).json({ erro: 'Vídeo não encontrado' });
+  const { error } = await supabase.from('videos_ocultos').upsert({ usuario_id: req.usuario.id, video_id: id }, { onConflict: 'usuario_id,video_id' });
+  if (error) return falhou(res, error);
+  res.json({ id, oculto: true });
+});
+
+router.delete('/ocultos/:id', async (req, res) => {
+  const id = lerId(req, res);
+  if (!id) return;
+  const { error } = await supabase.from('videos_ocultos').delete().eq('usuario_id', req.usuario.id).eq('video_id', id);
+  if (error) return falhou(res, error);
+  res.status(204).end();
 });
 
 router.post('/', async (req, res) => {

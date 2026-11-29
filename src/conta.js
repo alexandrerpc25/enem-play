@@ -12,7 +12,8 @@ async function autenticar(req,res,next){
   req.admin=!!admin; next();
 }
 function protegerEdicao(req,res,next){
-  if(req.method==='GET'||req.admin||(req.method==='PATCH'&&/^\/\d+\/assistido$/.test(req.path)))return next();
+  const rotaPessoal = /^\/(?:videos\/)?ocult[oa]s\/\d+$/.test(req.path);
+  if(req.method==='GET'||req.admin||(req.method==='PATCH'&&/^\/\d+\/assistido$/.test(req.path))||((req.method==='POST'||req.method==='DELETE')&&rotaPessoal))return next();
   res.status(403).json({erro:'Apenas administradores podem modificar conteúdos'});
 }
 router.get('/config',(req,res)=>{
