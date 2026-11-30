@@ -120,7 +120,9 @@ async function webhook(req, res) {
   console.log('[Kiwify webhook] campos', JSON.stringify({
     evento: String(pedido.webhook_event_type || '').toLowerCase(),
     status: String(pedido.order_status || '').toLowerCase(),
-    produtoCorresponde: String(pedido.Product?.product_id || pedido.product_id || '') === idProdutoConfigurado,
+    produtoRecebido: String(pedido.Product?.product_id || pedido.product_id || '').trim(),
+    produtoConfigurado: String(idProdutoConfigurado).trim(),
+    produtoCorresponde: String(pedido.Product?.product_id || pedido.product_id || '').trim() === String(idProdutoConfigurado).trim(),
     temIdAssinatura: Boolean(pedido.Subscription?.id || pedido.subscription_id),
     temIdPedido: Boolean(pedido.order_id),
     temTokenRastreamento: Boolean(pedido.TrackingParameters?.sck || pedido.Customer?.sck || pedido.sck),
