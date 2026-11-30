@@ -55,7 +55,7 @@ async function checkout(req, res) {
 
     if (
       url.protocol !== 'https:' ||
-      !['kiwify.app', 'checkout.kiwify.com.br'].includes(url.hostname)
+      !['kiwify.app', 'checkout.kiwify.com.br', 'pay.kiwify.com.br'].includes(url.hostname)
     ) {
       return res.status(503).json({
         erro: 'Checkout Kiwify não configurado corretamente'
